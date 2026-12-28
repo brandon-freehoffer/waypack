@@ -36,10 +36,10 @@ To leave out more, add a `.waypackignore` file, written like a `.gitignore`. Way
 
 ## Install
 
-Download the latest version for [Windows](https://github.com/brandon-freehoffer/waypack/releases/latest/download/waypack.exe) or [macOS](https://github.com/brandon-freehoffer/waypack/releases/latest/download/waypack-mac.tar.gz) (Apple silicon and Intel).
+Download Waypack from the [Releases page](https://github.com/brandon-freehoffer/waypack/releases). The newest build is always on the [Actions page](https://github.com/brandon-freehoffer/waypack/actions/workflows/build.yml) as well: open the top run and scroll to Artifacts (you need to be signed in to GitHub).
 
 - **Windows:** the program is not signed, so Windows may warn you the first time.
-- **macOS:** unpack `waypack-mac.tar.gz`. The program is not signed by a registered developer, so allow it once with `xattr -d com.apple.quarantine waypack`.
+- **macOS:** unpack `waypack-mac.tar.gz`. The program is not signed by a registered developer, so allow it once with `xattr -d com.apple.quarantine waypack`. The same file works on Apple silicon and Intel.
 
 Or build it with [Rust](https://rustup.rs) 1.88 or later: `cargo install --git https://github.com/brandon-freehoffer/waypack`.
 
