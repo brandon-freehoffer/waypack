@@ -1,6 +1,6 @@
 [package]
 name = "waypack"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Pack a project folder into one context you can paste into any AI"
@@ -10,6 +10,10 @@ publish = false
 [dependencies]
 clap = { version = "4.6", features = ["derive"] }
 ignore = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+time = "0.3"
+zip = { version = "9", default-features = false, features = ["deflate"] }
 
 [target.'cfg(any(windows, target_os = "macos"))'.dependencies]
 arboard = { version = "3", default-features = false }
