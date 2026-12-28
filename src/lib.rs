@@ -3,7 +3,7 @@
 use std::fmt::Write as _;
 use std::fs;
 use std::io;
-use std::path::{Component, Path};
+use std::path::{Component, Path, PathBuf};
 
 use ignore::WalkBuilder;
 use ignore::overrides::OverrideBuilder;
@@ -219,6 +219,28 @@ pub fn write_export(target: &Path, text: &str) -> io::Result<()> {
 /// close enough to tell a small context from a huge one.
 pub fn estimate_tokens(text: &str) -> usize {
     text.chars().count().div_ceil(4)
+}
+
+/// Reads a path that was dragged into a terminal. Windows puts quotes around
+/// paths with spaces; macOS puts a backslash before special characters.
+pub fn dropped_path(line: &str, windows: bool) -> Option<PathBuf> {
+    let line = line.trim();
+    let quoted = ['"', '\'']
+        .iter()
+        .find_map(|quote| line.strip_prefix(*quote)?.strip_suffix(*quote));
+    let path = match quoted {
+        Some(path) => path.to_owned(),
+        None if windows => line.to_owned(),
+        None => {
+            let mut path = String::new();
+            let mut chars = line.chars();
+            while let Some(c) = chars.next() {
+                path.extend(if c == '\\' { chars.next() } else { Some(c) });
+            }
+            path
+        }
+    };
+    (!path.is_empty()).then(|| path.into())
 }
 
 fn relative_name(root: &Path, path: &Path) -> String {

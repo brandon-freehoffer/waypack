@@ -1,8 +1,11 @@
+use std::io::{self, IsTerminal, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use clap::{CommandFactory, Parser, Subcommand};
-use waypack::{Pack, create_project, estimate_tokens, looks_like_project, write_export};
+use clap::{Parser, Subcommand};
+use waypack::{
+    Pack, create_project, dropped_path, estimate_tokens, looks_like_project, write_export,
+};
 
 /// Above this, many chat websites refuse a paste or lose track of it.
 const LARGE_PASTE_TOKENS: usize = 25_000;
@@ -69,11 +72,8 @@ fn run(cli: Cli) -> Result<(), String> {
         // Packing whatever folder happens to be open could copy a whole
         // Downloads folder, so only do this in one that is set up for it.
         None if looks_like_project(Path::new(".")) => PathBuf::from("."),
-        None => {
-            Cli::command().print_help().map_err(|e| e.to_string())?;
-            println!("\nTo start, drag a project folder onto Waypack, or run: waypack FOLDER");
-            return Ok(());
-        }
+        None if io::stdin().is_terminal() => ask_for_folder()?,
+        None => return Err("Give a project folder, as in: waypack FOLDER".to_owned()),
     };
 
     let pack = Pack::read(&folder).map_err(|e| e.to_string())?;
@@ -110,6 +110,18 @@ fn run(cli: Cli) -> Result<(), String> {
     Ok(())
 }
 
+/// For people who open Waypack by double-clicking it.
+fn ask_for_folder() -> Result<PathBuf, String> {
+    print!("Drag a project folder into this window and press Enter: ");
+    let mut line = String::new();
+    io::stdout()
+        .flush()
+        .and_then(|()| io::stdin().read_line(&mut line))
+        .map_err(|e| e.to_string())?;
+    println!();
+    dropped_path(&line, cfg!(windows)).ok_or_else(|| "No folder was given.".to_owned())
+}
+
 fn print_skipped(pack: &Pack) {
     if !pack.skipped.is_empty() {
         println!("Left out:");
@@ -140,7 +152,7 @@ fn wait_if_own_console() {
     let count = unsafe { GetConsoleProcessList(processes.as_mut_ptr(), 2) };
     if count == 1 {
         println!("\nPress Enter to close.");
-        let _ = std::io::stdin().read_line(&mut String::new());
+        let _ = io::stdin().read_line(&mut String::new());
     }
 }
 

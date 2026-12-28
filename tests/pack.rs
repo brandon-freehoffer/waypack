@@ -1,9 +1,9 @@
 use std::fs;
 use std::path::Path;
-use std::process::{Command, Output};
+use std::process::{Command, Output, Stdio};
 
 use tempfile::TempDir;
-use waypack::{Pack, Skip};
+use waypack::{Pack, Skip, dropped_path};
 
 fn folder(files: &[(&str, &[u8])]) -> TempDir {
     let dir = tempfile::tempdir().unwrap();
@@ -23,6 +23,7 @@ fn waypack(current: &Path, args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_waypack"))
         .current_dir(current)
         .args(args)
+        .stdin(Stdio::null())
         .output()
         .unwrap()
 }
@@ -168,8 +169,7 @@ fn list_shows_files_without_their_contents() {
 fn an_unprepared_folder_is_only_packed_when_named() {
     let dir = folder(&[("download.txt", b"x")]);
     let output = waypack(dir.path(), &[]);
-    assert!(output.status.success());
-    assert!(stdout(&output).contains("drag a project folder onto Waypack"));
+    assert!(!output.status.success());
     assert!(!stdout(&output).contains("download.txt"));
 }
 
@@ -187,4 +187,18 @@ fn mistakes_are_explained() {
         let error = String::from_utf8_lossy(&output.stderr);
         assert!(error.contains(expected), "{error}");
     }
+}
+
+#[test]
+fn dragged_paths_are_understood() {
+    let windows = |line| dropped_path(line, true).unwrap();
+    assert_eq!(windows("C:\\a\r\n"), Path::new("C:\\a"));
+    assert_eq!(windows("\"C:\\My trip\"\r\n"), Path::new("C:\\My trip"));
+    let mac = |line| dropped_path(line, false).unwrap();
+    assert_eq!(
+        mac("/Users/b/My\\ trip\\ \\(1\\) \n"),
+        Path::new("/Users/b/My trip (1)")
+    );
+    assert_eq!(mac("'/Users/b/My trip'\n"), Path::new("/Users/b/My trip"));
+    assert_eq!(dropped_path("\n", false), None);
 }
