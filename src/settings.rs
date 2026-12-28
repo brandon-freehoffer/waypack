@@ -95,8 +95,72 @@ impl Provider {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ThemeChoice {
+    #[default]
+    Dark,
+    Light,
+    /// Follows the operating system.
+    System,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Accent {
+    #[default]
+    Blue,
+    Teal,
+    Green,
+    Amber,
+    Rose,
+    Violet,
+}
+
+impl Accent {
+    pub const ALL: [Self; 6] = [
+        Self::Blue,
+        Self::Teal,
+        Self::Green,
+        Self::Amber,
+        Self::Rose,
+        Self::Violet,
+    ];
+}
+
+/// How the window looks.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Appearance {
+    pub theme: ThemeChoice,
+    pub accent: Accent,
+    /// Size of text and controls, in percent.
+    pub size: u16,
+}
+
+impl Appearance {
+    pub const SIZES: [u16; 6] = [80, 90, 100, 110, 125, 150];
+
+    /// The size as a factor, kept usable even if the file was edited by hand.
+    pub fn zoom(&self) -> f32 {
+        f32::from(self.size.clamp(50, 300)) / 100.0
+    }
+}
+
+impl Default for Appearance {
+    fn default() -> Self {
+        Self {
+            theme: ThemeChoice::default(),
+            accent: Accent::default(),
+            size: 100,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Settings {
+    #[serde(default)]
+    pub appearance: Appearance,
     pub projects_dir: PathBuf,
     #[serde(default)]
     pub last_project: Option<PathBuf>,
@@ -166,6 +230,7 @@ impl Default for Settings {
             .unwrap_or_else(|| PathBuf::from("."));
         let providers = Provider::built_in();
         Self {
+            appearance: Appearance::default(),
             projects_dir: documents.join("Waypack"),
             last_project: None,
             provider: providers[0].id.clone(),

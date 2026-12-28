@@ -12,6 +12,10 @@ Waypack is a small desktop app. A project holds your instructions, notes, files 
 
 Model names change often. Open the model menu and choose **Get the current list** to see what your key can use.
 
+## Appearance
+
+Waypack starts in dark mode. In **Settings** you can switch to light mode or match your system, and pick an accent color and text size. Ctrl with `+` or `-` also changes the size.
+
 ## Take a project with you
 
 Use the **Take it with you** menu:

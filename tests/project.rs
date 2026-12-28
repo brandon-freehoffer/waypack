@@ -7,7 +7,7 @@ use waypack::project::{
     Chat, FileBody, Message, Project, is_portable_name, list_projects, portable_name,
 };
 use waypack::prompt;
-use waypack::settings::Settings;
+use waypack::settings::{Accent, Settings, ThemeChoice};
 
 fn sample(dir: &Path) -> Project {
     let mut project = Project::create(dir, "Trip: Norway?").unwrap();
@@ -239,4 +239,22 @@ fn settings_keep_edits_and_gain_new_providers() {
     assert!(settings.providers.iter().any(|p| p.id == "xai"));
     assert_eq!(settings.providers[0].model, "my-model");
     assert_eq!(settings.provider, "openai");
+}
+
+#[test]
+fn appearance_is_dark_by_default_and_remembered() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    // Settings written before appearance existed still load.
+    fs::write(&path, r#"{"projects_dir":"x"}"#).unwrap();
+    let mut settings = Settings::load(&path).unwrap();
+    assert_eq!(settings.appearance.theme, ThemeChoice::Dark);
+    assert_eq!(settings.appearance.zoom(), 1.0);
+    settings.appearance.theme = ThemeChoice::System;
+    settings.appearance.accent = Accent::Violet;
+    settings.appearance.size = 0;
+    settings.save(&path).unwrap();
+    let loaded = Settings::load(&path).unwrap();
+    assert_eq!(loaded, settings);
+    assert_eq!(loaded.appearance.zoom(), 0.5);
 }

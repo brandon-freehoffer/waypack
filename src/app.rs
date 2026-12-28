@@ -16,8 +16,10 @@ use egui_commonmark::{CommonMarkCache, CommonMarkViewer};
 use waypack::project::{Chat, FileBody, Message, Project, Role, list_projects};
 use waypack::provider::{self, Outcome};
 use waypack::secrets::{self, KeySource};
-use waypack::settings::{Protocol, Provider, Settings};
+use waypack::settings::{Accent, Appearance, Protocol, Provider, Settings, ThemeChoice};
 use waypack::{bundle, prompt};
+
+use crate::theme;
 
 const AUTOSAVE_AFTER: Duration = Duration::from_millis(800);
 
@@ -126,6 +128,7 @@ impl App {
             settings_open: false,
             include_chats: true,
         };
+        theme::apply(ctx, &app.settings.appearance);
         app.refresh_keys();
         app.refresh_projects();
         let last = app.settings.last_project.clone();
@@ -905,13 +908,19 @@ impl App {
         let response = Modal::new(egui::Id::unique("settings")).show(ctx, |ui| {
             ui.set_width(600.0);
             ui.heading("Settings");
+            if appearance_settings(ui, &mut self.settings.appearance) {
+                theme::apply(ctx, &self.settings.appearance);
+                changed = true;
+            }
+            ui.separator();
+            ui.strong("Providers");
             ui.label(if secrets::CAN_SAVE {
                 "API keys are kept in this computer's credential store. They are never part of a project."
             } else {
                 "On this system, set API keys as environment variables before starting Waypack."
             });
             ScrollArea::vertical()
-                .max_height(ctx.content_rect().height() - 260.0)
+                .max_height(ctx.content_rect().height() - 380.0)
                 .show(ui, |ui| {
                     for p in &mut self.settings.providers {
                         ui.push_id(p.id.clone(), |ui| {
@@ -1138,6 +1147,12 @@ impl App {
 impl eframe::App for App {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.handle_events();
+        // Ctrl and +/- also change the size, so remember that too.
+        let size = (ctx.zoom_factor() * 100.0).round() as u16;
+        if size != (self.settings.appearance.zoom() * 100.0).round() as u16 {
+            self.settings.appearance.size = size;
+            self.save_settings();
+        }
         if let Some(at) = self.edited_at {
             match AUTOSAVE_AFTER.checked_sub(at.elapsed()) {
                 Some(left) if !left.is_zero() => ctx.request_repaint_after(left),
@@ -1222,6 +1237,42 @@ fn show_message(ui: &mut Ui, cache: &mut CommonMarkCache, message: &Message) {
 
 fn warn_color(ui: &Ui) -> Color32 {
     ui.visuals().warn_fg_color
+}
+
+/// Draws the appearance settings and returns whether one changed.
+fn appearance_settings(ui: &mut Ui, appearance: &mut Appearance) -> bool {
+    let before = appearance.clone();
+    ui.strong("Appearance");
+    egui::Grid::new("appearance").num_columns(2).show(ui, |ui| {
+        ui.label("Theme");
+        ui.horizontal(|ui| {
+            for (theme, name) in [
+                (ThemeChoice::Dark, "Dark"),
+                (ThemeChoice::Light, "Light"),
+                (ThemeChoice::System, "Match system"),
+            ] {
+                ui.selectable_value(&mut appearance.theme, theme, name);
+            }
+        });
+        ui.end_row();
+        ui.label("Accent color");
+        ui.horizontal(|ui| {
+            for accent in Accent::ALL {
+                let dot = RichText::new("■").size(20.0).color(theme::color(accent));
+                ui.selectable_value(&mut appearance.accent, accent, dot)
+                    .on_hover_text(format!("{accent:?}"));
+            }
+        });
+        ui.end_row();
+        ui.label("Text size");
+        ui.horizontal(|ui| {
+            for size in Appearance::SIZES {
+                ui.selectable_value(&mut appearance.size, size, format!("{size}%"));
+            }
+        });
+        ui.end_row();
+    });
+    *appearance != before
 }
 
 fn wide_edit(ui: &mut Ui, text: &mut String, password: bool) -> egui::Response {
