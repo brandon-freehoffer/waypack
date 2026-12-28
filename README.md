@@ -1,12 +1,12 @@
 # Waypack
 
-Pack a project folder into one context you can paste into any AI.
+Pack a project into one context you can paste into any AI.
 
-Waypack reads the instructions, notes and text files in a folder and puts them on the clipboard as one text, ready for ChatGPT, DeepSeek, Grok, Claude or any other model. It works with the websites you already use, so it needs no API keys. It runs on Windows and macOS and never connects to the internet.
+Waypack reads the instructions, notes, files and chats of a project and puts them on the clipboard as one text, ready for ChatGPT, DeepSeek, Grok, Claude or any other model. It works with the websites you already use, so it needs no API keys. A project can come from a folder, from Claude or from ChatGPT, and you can keep your projects in git to have them on every computer. Waypack runs on Windows and macOS. It only connects to the internet through git, and only for repositories you add.
 
 ## Use it
 
-Open Waypack, drag a project folder into its window and press Enter. Then paste into a new chat. On Windows you can also drop the folder right onto `waypack.exe`.
+Open Waypack, drag a project folder or an export into its window and press Enter. Then paste into a new chat. On Windows you can also drop the folder right onto `waypack.exe`.
 
 Or run it in a terminal:
 
@@ -18,6 +18,47 @@ waypack new my-project           # create a folder to start from
 ```
 
 Inside a folder that has instructions, `waypack` on its own is enough.
+
+## Bring in a project from Claude or ChatGPT
+
+1. Ask for your data. In Claude: **Settings > Privacy > Export data**. In ChatGPT: **Settings > Data controls > Export data**. You get a message with a download link that works for 24 hours. ChatGPT can take up to 7 days to send it.
+2. Give the zip to Waypack. If you got several, put them in one folder and give it that.
+
+```sh
+waypack claude-data.zip                              # asks which project and chats you want
+waypack claude-data.zip --list                       # shows all projects and chats
+waypack claude-data.zip --project Shed --chat roof   # the same without questions
+waypack chatgpt-data.zip --into Shed                 # adds to a folder you already have
+```
+
+Waypack makes an ordinary project folder next to the zip and copies its context. With `--into` you can bring a project together from several places. It never replaces what is already in the folder.
+
+Neither export is complete:
+
+| | Claude | ChatGPT |
+|---|---|---|
+| Project names and instructions | included | **left out**, copy them into `instructions.md` yourself |
+| Project files | text only, no originals | **not linked to projects**, add them yourself |
+| Which chats belong to a project | usually **left out**, so you pick chats by title | included |
+| Files attached to chats | text only, if any | **not brought over**, only named |
+
+ChatGPT Business and Enterprise workspaces have no export for members. Both services change their exports without notice, so please open an issue if one stops working.
+
+## Keep projects in git
+
+Make a **private** repository, for example on GitHub, and add it on each computer. Waypack uses the git you have installed and its sign-in.
+
+```sh
+waypack repo add https://github.com/you/context.git   # once on each computer
+waypack save my-project                               # copy a project into it and send it
+waypack sync                                          # send and receive changes
+waypack my-project                                    # copy its context, from any folder
+waypack repo list                                     # show repositories and projects
+```
+
+Projects are then ordinary folders in `Waypack` in your home folder, so edit them there and sync. You can add several repositories, for example one for work, and choose with `waypack save my-project --to work`.
+
+Waypack refuses to send files whose names suggest passwords or keys. It also refuses a repository that anyone on the internet can read, unless you add it with `--allow-public`. If the same text was changed on two computers, the sync stops and keeps both versions for you to combine with git.
 
 ## What goes in
 
