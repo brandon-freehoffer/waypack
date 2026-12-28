@@ -1,5 +1,8 @@
 //! Reads a project folder and turns it into one Markdown text for any AI model.
 
+pub mod export;
+pub mod repos;
+
 use std::fmt::Write as _;
 use std::fs;
 use std::io;
@@ -296,7 +299,7 @@ fn may_hold_secrets(name: &str) -> bool {
 }
 
 /// A code fence longer than any run of backticks inside the text.
-fn fence_for(text: &str) -> String {
+pub(crate) fn fence_for(text: &str) -> String {
     let longest = text.split(|c| c != '`').map(str::len).max().unwrap_or(0);
     "`".repeat(longest.max(2) + 1)
 }
