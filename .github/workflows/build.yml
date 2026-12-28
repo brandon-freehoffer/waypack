@@ -1,0 +1,54 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+        env:
+          # No separate Visual C++ runtime needed.
+          RUSTFLAGS: -C target-feature=+crt-static
+      - name: Copy a project to the clipboard
+        shell: pwsh
+        run: |
+          ./target/release/waypack.exe new demo
+          ./target/release/waypack.exe demo
+          if ((Get-Clipboard -Raw) -notmatch '# Project: demo') { throw 'Nothing on the clipboard' }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: waypack-windows
+          path: target/release/waypack.exe
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: cargo test --locked
+      - run: cargo build --release --locked --target aarch64-apple-darwin --target x86_64-apple-darwin
+      - name: Combine into one program for Apple silicon and Intel
+        run: |
+          lipo -create -output waypack target/{aarch64,x86_64}-apple-darwin/release/waypack
+          codesign --force --sign - waypack
+          # Uploads drop the executable bit, a tar file keeps it.
+          tar -czf waypack-mac.tar.gz waypack
+      - name: Copy a project to the clipboard
+        run: |
+          ./waypack new demo
+          ./waypack demo
+          pbpaste | grep '# Project: demo'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: waypack-mac
+          path: waypack-mac.tar.gz
