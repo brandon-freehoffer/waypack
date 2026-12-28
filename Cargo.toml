@@ -1,0 +1,34 @@
+[package]
+name = "waypack"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Carry an AI project's instructions, notes, files and chats between model providers"
+repository = "https://github.com/brandon-freehoffer/waypack"
+publish = false
+
+[dependencies]
+directories = "6"
+eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "links", "system_fonts", "wayland", "x11"] }
+egui_commonmark = { version = "0.27", default-features = false, features = ["pulldown_cmark"] }
+open = "5"
+rfd = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+time = { version = "0.3", features = ["formatting", "macros"] }
+toml = "1"
+ureq = { version = "3.6", features = ["json", "platform-verifier"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
+
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3.6", features = ["windows-native"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3.6", features = ["apple-native"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+strip = true
