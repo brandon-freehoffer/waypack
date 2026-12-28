@@ -6,7 +6,9 @@ Waypack reads the instructions, notes and text files in a folder and puts them o
 
 ## Use it
 
-On Windows, drag a project folder onto `waypack.exe`. Or, on either system, run it in a terminal:
+Open Waypack, drag a project folder into its window and press Enter. Then paste into a new chat. On Windows you can also drop the folder right onto `waypack.exe`.
+
+Or run it in a terminal:
 
 ```sh
 waypack my-project               # copy the context, then paste it into a new chat
@@ -34,7 +36,7 @@ To leave out more, add a `.waypackignore` file, written like a `.gitignore`. Way
 
 ## Install
 
-Download the latest build from the [Actions page](https://github.com/brandon-freehoffer/waypack/actions/workflows/build.yml): open the newest run and scroll to Artifacts. You need to be signed in to GitHub.
+Download the latest version for [Windows](https://github.com/brandon-freehoffer/waypack/releases/latest/download/waypack.exe) or [macOS](https://github.com/brandon-freehoffer/waypack/releases/latest/download/waypack-mac.tar.gz) (Apple silicon and Intel).
 
 - **Windows:** the program is not signed, so Windows may warn you the first time.
 - **macOS:** unpack `waypack-mac.tar.gz`. The program is not signed by a registered developer, so allow it once with `xattr -d com.apple.quarantine waypack`.
